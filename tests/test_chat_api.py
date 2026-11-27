@@ -30,14 +30,14 @@ def test_chat_endpoint_rejects_missing_identity() -> None:
     assert response.status_code == 401
 
 
-def test_chat_endpoint_rejects_non_school_email() -> None:
+def test_chat_endpoint_accepts_a_plain_user_id() -> None:
     response = TestClient(app).post(
         "/api/v1/chat",
         json={"question": "What is a derivative in calculus?"},
-        headers={"X-School-Email": "student@gmail.com"},
+        headers={"X-School-Email": "participant-7"},
     )
 
-    assert response.status_code == 401
+    assert response.status_code == 200
 
 
 def test_chat_endpoint_refuses_course_question_without_evidence() -> None:
@@ -50,7 +50,7 @@ def test_chat_endpoint_refuses_course_question_without_evidence() -> None:
                 guardrails=GuardrailPolicy({"calculus", "derivative"}),
                 retriever=EmptyRetriever(),
             ),
-            school_email_policy=SchoolEmailPolicy("unmc.edu"),
+            school_email_policy=SchoolEmailPolicy(),
         )
     )
     response = TestClient(test_app).post(
@@ -97,7 +97,7 @@ def test_chat_endpoint_returns_answer_with_citations() -> None:
                 guardrails=GuardrailPolicy({"calculus", "derivative"}),
                 retriever=CitationRetriever(),
             ),
-            school_email_policy=SchoolEmailPolicy("unmc.edu"),
+            school_email_policy=SchoolEmailPolicy(),
         )
     )
 

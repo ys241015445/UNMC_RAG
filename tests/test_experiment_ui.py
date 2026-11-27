@@ -23,6 +23,14 @@ def test_opaque_paths_render_the_same_chat_shell() -> None:
         assert 'id="submit-btn"' in html
         assert ">Send<" in html
         assert f'data-entry-path="{path}"' in html
+        assert "You can ask follow-up questions in the same conversation." in html
+        assert "Sign in with your user ID" in html
+        assert "User ID" in html
+        assert "Your user ID is saved with this conversation." in html
+        assert "readonly" in html
+        assert "Campus assistant" not in html
+        assert "Ask about student services." not in html
+        assert 'value="student@' not in html
         assert "/static/session-chat.js" in html
 
         lowered = html.casefold()

@@ -235,7 +235,7 @@
     }
 
     if (response.status === 401) {
-      return { ok: false, error: "Use a valid school email address." };
+      return { ok: false, error: "Use a valid user ID." };
     }
 
     return { ok: false, error: "Sign-in failed. Please try again in a moment." };
@@ -335,6 +335,33 @@
     chatLog.append(shell);
   }
 
+  function pageKey(location) {
+    const raw = String(location || "").trim();
+    if (!/^https?:\/\//i.test(raw)) return "";
+    try {
+      const url = new URL(raw);
+      url.hash = "";
+      if (url.pathname.length > 1) url.pathname = url.pathname.replace(/\/+$/, "");
+      return `${url.protocol}//${url.host.toLowerCase()}${url.pathname}${url.search}`;
+    } catch {
+      return raw.split("#")[0].replace(/\/+$/, "").toLowerCase();
+    }
+  }
+
+  function uniqueCitations(citations) {
+    const seen = new Set();
+    const unique = [];
+    for (const citation of citations) {
+      const key = pageKey(citation && citation.location);
+      if (key) {
+        if (seen.has(key)) continue;
+        seen.add(key);
+      }
+      unique.push(citation);
+    }
+    return unique;
+  }
+
   function citationLink(citation) {
     const title = citation.title || citation.source_id || "source";
     const item = document.createElement("li");
@@ -394,7 +421,9 @@
 
     bubble.textContent = message.content || "";
 
-    const citations = Array.isArray(message.citations) ? message.citations : [];
+    const citations = uniqueCitations(
+      Array.isArray(message.citations) ? message.citations : [],
+    );
     if (citations.length) {
       const sources = document.createElement("div");
       sources.className = "bubble-sources";
@@ -642,7 +671,7 @@
         .map((item) => (typeof item === "object" && item?.msg ? item.msg : String(item)))
         .join(" ");
     }
-    return "Please check the school email and try again.";
+    return "Please check the user ID and try again.";
   }
 
   async function sendQuestion(question) {

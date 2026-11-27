@@ -13,6 +13,12 @@ def test_chat_page_renders() -> None:
     assert "school-email" in response.text
     assert 'id="history-menu"' in response.text
     assert 'id="new-chat-btn"' in response.text
+    assert "UNM Student Assistant" in response.text
+    assert "A chatbot for academic and campus questions at UNM." in response.text
+    assert "Sign in with your user ID" in response.text
+    assert "Your user ID is saved with this conversation." in response.text
+    assert "Q&amp;A grounded in campus public materials" not in response.text
+    assert 'value="student@' not in response.text
 
 
 def test_static_assets_available() -> None:

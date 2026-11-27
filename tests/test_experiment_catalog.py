@@ -77,6 +77,18 @@ def test_rag_switch_defaults_to_enabled() -> None:
     assert "Reply using only the [Evidence]" in catalog.require("k7q2").system_prompt
 
 
+def test_answers_are_restricted_to_english() -> None:
+    catalog = get_condition_catalog()
+
+    for condition in catalog.conditions:
+        for prompt in (
+            condition.system_prompt,
+            condition.prompt_for(rag_enabled=False),
+        ):
+            assert "reply entirely in English" in prompt
+            assert "reply entirely in Chinese" not in prompt
+
+
 def test_global_rag_switch_disables_every_condition(tmp_path: Path) -> None:
     path = _write_catalog(tmp_path, lambda payload: payload.update(rag_enabled=False))
 

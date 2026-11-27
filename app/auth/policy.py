@@ -1,18 +1,14 @@
 from dataclasses import dataclass
 
+_MAX_USER_ID_LENGTH = 120
+
 
 @dataclass(frozen=True, slots=True)
 class SchoolEmailPolicy:
-    """MVP email-domain gate; replace with an SSO identity provider in production."""
+    """Participant identity. Any non-empty user ID can start a conversation."""
 
-    allowed_domain: str
-
-    def normalize_and_validate(self, email: str) -> str:
-        normalized = email.strip().casefold()
-        local_part, separator, domain = normalized.rpartition("@")
-        expected_domain = self.allowed_domain.strip().casefold().lstrip("@")
-
-        if not separator or not local_part or domain != expected_domain:
-            raise ValueError("Use a valid school email address")
-
+    def normalize_and_validate(self, user_id: str) -> str:
+        normalized = " ".join(user_id.strip().casefold().split())
+        if not normalized or len(normalized) > _MAX_USER_ID_LENGTH:
+            raise ValueError("Use a valid user ID")
         return normalized

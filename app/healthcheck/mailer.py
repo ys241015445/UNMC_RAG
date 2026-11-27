@@ -40,7 +40,7 @@ class SmtpMailer:
 
 def _failure_body(outcome: ProbeOutcome) -> str:
     lines = [
-        "The UNMC Course Assistant simulated query did not return an answered result.",
+        "The UNM Student Assistant simulated query did not return an answered result.",
         "",
         f"Question: {outcome.question}",
         f"Status: {outcome.status or 'n/a'}",

@@ -12,7 +12,8 @@ SYSTEM_PROMPT = (
     "Answer only from the provided [Evidence]. "
     "If the evidence is insufficient, say you cannot determine the answer from the "
     "available materials—do not invent facts. "
-    "Be concise and accurate; reply in the same language as the user question. "
+    "Be concise and accurate. Reply in English only, even when the question is in "
+    "another language. "
     "Do not add content unrelated to the evidence."
 )
 
@@ -99,7 +100,12 @@ class EvidenceAnswerGenerator:
         for turn in history:
             if turn.role in {"user", "assistant"} and turn.content.strip():
                 messages.append({"role": turn.role, "content": turn.content})
-        messages.append({"role": "user", "content": question})
+        messages.append(
+            {
+                "role": "user",
+                "content": f"{question}\n\nReply in English only.",
+            }
+        )
         return self._client.complete(
             messages,
             temperature=temperature,
@@ -122,9 +128,12 @@ def _evidence_user_prompt(
             f"text={chunk.text}"
         )
     evidence = "\n\n".join(evidence_blocks)
-    closing = "Answer using only the evidence."
+    closing = "Answer using only the evidence. Write the answer in English only."
     if voice:
-        closing = "Answer using only the evidence, in the voice set by your instructions."
+        closing = (
+            "Answer using only the evidence, in the voice set by your instructions. "
+            "Write the answer in English only."
+        )
     return f"[Question]\n{question}\n\n[Evidence]\n{evidence}\n\n{closing}"
 
 

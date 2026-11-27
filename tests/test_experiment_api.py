@@ -110,7 +110,7 @@ def _client(
                 retriever=retriever,
                 generator=generator,
             ),
-            school_email_policy=SchoolEmailPolicy("unmc.edu"),
+            school_email_policy=SchoolEmailPolicy(),
         )
     )
     return TestClient(application)
@@ -291,7 +291,7 @@ def test_insufficient_evidence_is_stored_with_persona_refusal() -> None:
     assert {row.condition_id for row in rows} == {"LH"}
 
 
-def test_missing_or_foreign_email_persists_nothing() -> None:
+def test_missing_user_id_persists_nothing() -> None:
     store = InMemoryConversationStore()
     client = _client(store, RecordingGenerator(), ChunkRetriever())
 
@@ -299,15 +299,30 @@ def test_missing_or_foreign_email_persists_nothing() -> None:
         "/api/v1/chat/k7q2/messages",
         json={"message": "When is the graduation ceremony?"},
     )
-    foreign = client.post(
+    blank = client.post(
         "/api/v1/chat/k7q2/messages",
         json={"message": "When is the graduation ceremony?"},
-        headers={"X-School-Email": "student@gmail.com"},
+        headers={"X-School-Email": "   "},
     )
 
     assert missing.status_code == 401
-    assert foreign.status_code == 401
+    assert blank.status_code == 401
     assert store.sessions == {}
+
+
+def test_plain_user_id_can_start_a_conversation() -> None:
+    store = InMemoryConversationStore()
+    client = _client(store, RecordingGenerator(), ChunkRetriever())
+
+    response = client.post(
+        "/api/v1/chat/k7q2/messages",
+        json={"message": "When is the graduation ceremony?"},
+        headers={"X-School-Email": "Participant 7"},
+    )
+
+    assert response.status_code == 200
+    rows = store.snapshot(response.json()["session_id"])
+    assert {row.school_email for row in rows} == {"participant 7"}
 
 
 def test_session_cannot_be_reused_on_another_path() -> None:
@@ -499,5 +514,35 @@ def test_generate_turn_sends_persona_history_and_evidence() -> None:
     assert "When is the graduation ceremony?" in messages[3]["content"]
     assert "[Evidence]" in messages[3]["content"]
     assert "Ceremony week is in July." in messages[3]["content"]
+    assert "Write the answer in English only." in messages[3]["content"]
     assert payload["temperature"] == 0.1
     assert payload["max_tokens"] == 400
+
+
+def test_generate_direct_asks_for_english_only() -> None:
+    captured: dict[str, object] = {}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        captured["payload"] = json.loads(request.content.decode())
+        return httpx.Response(
+            200,
+            json={"choices": [{"message": {"role": "assistant", "content": "In English."}}]},
+        )
+
+    client = OpenAICompatibleChatClient(
+        api_base="https://open.bigmodel.cn/api/paas/v4/",
+        api_key="test-key",
+        model="glm-4.5-air",
+        transport=httpx.MockTransport(handler),
+    )
+    EvidenceAnswerGenerator(client).generate_direct(
+        "毕业典礼是什么时候？",
+        system_prompt="Stay brief.",
+        history=[],
+        temperature=0.2,
+        max_tokens=200,
+    )
+
+    payload = captured["payload"]
+    assert isinstance(payload, dict)
+    assert payload["messages"][-1]["content"].endswith("Reply in English only.")

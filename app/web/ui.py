@@ -10,7 +10,7 @@ TEMPLATES_DIR = Path(__file__).resolve().parent.parent / "templates"
 templates = Jinja2Templates(directory=str(TEMPLATES_DIR))
 
 
-def create_ui_router(*, app_name: str, school_email_domain: str) -> APIRouter:
+def create_ui_router(*, app_name: str) -> APIRouter:
     router = APIRouter()
 
     @router.get("/setting", response_class=HTMLResponse)
@@ -36,7 +36,6 @@ def create_ui_router(*, app_name: str, school_email_domain: str) -> APIRouter:
             "chat.html",
             {
                 "app_name": app_name,
-                "school_email_domain": school_email_domain,
             },
         )
 
@@ -50,7 +49,6 @@ def create_ui_router(*, app_name: str, school_email_domain: str) -> APIRouter:
                 "session_chat.html",
                 {
                     "app_name": app_name,
-                    "school_email_domain": school_email_domain,
                     "entry_path": condition.entry_path,
                     "opening_message": condition.opening_message,
                 },

@@ -15,17 +15,24 @@
 <body
   class="chat-app"
   data-entry-path="{{ entry_path }}"
-  data-email-domain="{{ school_email_domain }}"
 >
   <div class="page chat-shell">
     <header class="hero">
       <p class="brand">{{ app_name }}</p>
-      <h1>Campus assistant</h1>
-      <p class="lede">
-        Ask about student services. This page keeps the conversation so you can follow up.
-      </p>
+      <p class="lede">You can ask follow-up questions in the same conversation.</p>
     </header>
 
+    <section id="login-card" class="login-panel">
+      <h2>Sign in with your user ID</h2>
+      <p class="login-lede">Your user ID is saved with this conversation.</p>
+      <form id="login-form" autocomplete="off">
+        <input id="login-user-id" name="login_user_id" type="text" required maxlength="120" autocomplete="username" />
+        <button type="submit" id="login-btn">Start chatting</button>
+      </form>
+      <p id="login-error" class="error" hidden></p>
+    </section>
+
+    <div id="chat-panel" hidden>
     <div id="message-list" class="message-list" role="log" aria-live="polite" aria-relevant="additions">
       {% if opening_message %}
       <article class="bubble bubble-assistant" data-role="assistant">
@@ -35,21 +42,20 @@
       {% endif %}
     </div>
 
-    <form id="chat-form" class="ask-form composer" autocomplete="on">
+    <form id="chat-form" class="ask-form composer" autocomplete="off">
       <label>
-        School email
+        User ID
         <input
           id="school-email"
           name="school_email"
-          type="email"
+          type="text"
           required
-          placeholder="student@{{ school_email_domain }}"
-          value="student@{{ school_email_domain }}"
+          maxlength="120"
+          readonly
+          autocomplete="username"
         />
       </label>
-      <p class="composer-note">
-        Your school email is saved with this conversation. Enter the same address to continue it.
-      </p>
+      <p class="composer-note">Your user ID is saved with this conversation.</p>
       <label>
         Message
         <textarea
@@ -64,6 +70,7 @@
       <p id="form-error" class="error" hidden></p>
       <button type="submit" id="submit-btn">Send</button>
     </form>
+    </div>
   </div>
   <script src="/static/session-chat.js" defer></script>
 </body>

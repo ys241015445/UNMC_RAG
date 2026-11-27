@@ -3,11 +3,10 @@ set -eu
 
 echo "[unmc-rag] rendering frontend"
 
-: "${UNMC_RAG_APP_NAME:=UNMC Course Assistant}"
-: "${UNMC_RAG_SCHOOL_EMAIL_DOMAIN:=unmc.edu}"
-export UNMC_RAG_APP_NAME UNMC_RAG_SCHOOL_EMAIL_DOMAIN
+: "${UNMC_RAG_APP_NAME:=UNM Student Assistant}"
+export UNMC_RAG_APP_NAME
 
-envsubst '${UNMC_RAG_APP_NAME} ${UNMC_RAG_SCHOOL_EMAIL_DOMAIN}' \
+envsubst '${UNMC_RAG_APP_NAME}' \
   < /var/www/html/index.html.template \
   > /var/www/html/index.html
 
