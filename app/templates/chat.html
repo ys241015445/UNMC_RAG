@@ -16,29 +16,20 @@
   <div class="page">
     <header class="hero">
       <p class="brand">{{ app_name }}</p>
-      <h1>Q&amp;A grounded in campus public materials</h1>
-      <p class="lede">
-        I answer questions about student affairs using published campus materials.
-        Ask follow-ups in the same conversation—I’ll use the context. If something
-        is outside that scope—or the documents don’t cover it—I’ll explain gently
-        and suggest a better way to ask.
-      </p>
+      <p class="lede">A chatbot for academic and campus questions at UNM.</p>
     </header>
 
     <section id="login-card" class="login-card">
-      <h2>Sign in with your school email</h2>
-      <p class="login-lede">
-        Your email keeps your chat history with the campus assistant. Sign in with the
-        same address on any device to see your past conversations.
-      </p>
+      <h2>Sign in with your user ID</h2>
+      <p class="login-lede">Your user ID is saved with this conversation.</p>
       <form id="login-form" autocomplete="off">
         <input
           id="login-email"
           name="login_email"
-          type="email"
+          type="text"
           required
-          placeholder="student@{{ school_email_domain }}"
-          value="student@{{ school_email_domain }}"
+          maxlength="120"
+          autocomplete="username"
         />
         <button type="submit" id="login-btn">Start chatting</button>
       </form>
@@ -77,10 +68,10 @@
           <input
             id="school-email"
             name="school_email"
-            type="email"
+            type="text"
             required
-            placeholder="student@{{ school_email_domain }}"
-            value="student@{{ school_email_domain }}"
+            maxlength="120"
+            autocomplete="username"
           />
           <button type="button" id="email-badge" class="email-badge" hidden></button>
         </div>

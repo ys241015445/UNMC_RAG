@@ -225,3 +225,53 @@ def test_rag_off_still_refuses_off_topic() -> None:
     assert result.reason == "off_topic"
     assert retriever.called is False
     assert generator.direct_calls == []
+
+
+def test_same_page_is_cited_once_and_repeated_links_are_removed() -> None:
+    page = "https://example.edu/CurrentStudents/Graduation.aspx"
+    retriever = StubRetriever(
+        [
+            RetrievedChunk(
+                text="Ceremony dates are 30-31 January 2027.",
+                source_id="grad-1",
+                title="Graduation Ceremony",
+                location=f"{page}#chunk-1",
+                score=0.95,
+            ),
+            RetrievedChunk(
+                text="Guest tickets are limited to two.",
+                source_id="grad-1",
+                title="Graduation Ceremony",
+                location=f"{page}#chunk-2",
+                score=0.9,
+            ),
+            RetrievedChunk(
+                text="The shuttle runs on weekdays.",
+                source_id="shuttle-1",
+                title="Shuttle Bus",
+                location="https://example.edu/shuttle/",
+                score=0.88,
+            ),
+        ]
+    )
+    generator = StubGenerator(
+        "Dates are in late January. "
+        f"See {page}#chunk-1 and {page}#chunk-2. "
+        "The shuttle page is https://example.edu/shuttle."
+    )
+    service = ChatService(
+        guardrails=GuardrailPolicy(course_terms={"graduation", "shuttle"}),
+        retriever=retriever,
+        generator=generator,
+        minimum_score=0.3,
+    )
+
+    result = service.answer("When is graduation and how does the shuttle work?")
+
+    assert [item.location for item in result.citations] == [
+        page,
+        "https://example.edu/shuttle",
+    ]
+    assert result.answer.count(page) == 1
+    assert "chunk-2" not in result.answer
+    assert "https://example.edu/shuttle" in result.answer

@@ -21,7 +21,7 @@ def create_conversations_router(school_email_policy: SchoolEmailPolicy) -> APIRo
         except ValueError as error:
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="A valid school email identity is required in this prototype",
+                detail="A user ID is required",
             ) from error
 
     def store_for(request: Request) -> ConversationStore | InMemoryChatHistory:

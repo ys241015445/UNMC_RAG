@@ -12,27 +12,30 @@
     return;
   }
 
+  const loginCard = document.getElementById("login-card");
+  const loginForm = document.getElementById("login-form");
+  const loginInput = document.getElementById("login-user-id");
+  const loginError = document.getElementById("login-error");
+  const chatPanel = document.getElementById("chat-panel");
   const activeEmailKey = `unmc-chat:${entryPath}:active-email`;
+  const userIdKey = "unmc-chat:user-id";
   const openingNodes = [...messageList.childNodes].map((node) => node.cloneNode(true));
-  const emailDomain = (body.dataset.emailDomain || "").trim().toLowerCase().replace(/^@/, "");
   let sessionId = "";
   let sessionEmail = "";
   let resumeToken = 0;
   let pendingResume = Promise.resolve(false);
 
-  function normalizeEmail(value) {
-    return value.trim().toLowerCase();
+  function normalizeUserId(value) {
+    return value.trim().toLowerCase().replace(/\s+/g, " ");
   }
 
   function storageKeyFor(email) {
-    return `unmc-chat:${entryPath}:${normalizeEmail(email)}`;
+    return `unmc-chat:${entryPath}:${normalizeUserId(email)}`;
   }
 
-  function isSchoolEmail(value) {
-    const email = normalizeEmail(value);
-    const at = email.lastIndexOf("@");
-    if (at <= 0 || !emailDomain) return false;
-    return email.slice(at + 1) === emailDomain && email.slice(0, at).length > 0;
+  function isUserId(value) {
+    const userId = normalizeUserId(value);
+    return userId.length > 0 && userId.length <= 120;
   }
 
   function scrollTranscript() {
@@ -67,7 +70,34 @@
         .map((item) => (typeof item === "object" && item?.msg ? item.msg : String(item)))
         .join(" ");
     }
-    return "Please check the school email and try again.";
+    return "Please check the user ID and try again.";
+  }
+
+  function pageKey(location) {
+    const raw = String(location || "").trim();
+    if (!/^https?:\/\//i.test(raw)) return "";
+    try {
+      const url = new URL(raw);
+      url.hash = "";
+      if (url.pathname.length > 1) url.pathname = url.pathname.replace(/\/+$/, "");
+      return `${url.protocol}//${url.host.toLowerCase()}${url.pathname}${url.search}`;
+    } catch {
+      return raw.split("#")[0].replace(/\/+$/, "").toLowerCase();
+    }
+  }
+
+  function uniqueCitations(citations) {
+    const seen = new Set();
+    const unique = [];
+    for (const citation of citations) {
+      const key = pageKey(citation && citation.location);
+      if (key) {
+        if (seen.has(key)) continue;
+        seen.add(key);
+      }
+      unique.push(citation);
+    }
+    return unique;
   }
 
   function appendBubble(role, content, citations) {
@@ -84,7 +114,7 @@
 
     article.append(label, paragraph);
 
-    const sources = Array.isArray(citations) ? citations : [];
+    const sources = uniqueCitations(Array.isArray(citations) ? citations : []);
     if (sources.length) {
       const list = document.createElement("ul");
       list.className = "bubble-sources";
@@ -123,7 +153,7 @@
   }
 
   function rememberSession() {
-    const email = sessionEmail || normalizeEmail(emailInput.value);
+    const email = sessionEmail || normalizeUserId(emailInput.value);
     if (!email) return;
     sessionStorage.setItem(activeEmailKey, email);
     const key = storageKeyFor(email);
@@ -161,9 +191,9 @@
   }
 
   async function resumeForEmail(rawEmail) {
-    const email = normalizeEmail(rawEmail);
+    const email = normalizeUserId(rawEmail);
     const token = ++resumeToken;
-    if (!isSchoolEmail(email)) {
+    if (!isUserId(email)) {
       return false;
     }
     sessionStorage.setItem(activeEmailKey, email);
@@ -189,6 +219,56 @@
     return loadTranscript(email, latest.session_id, token);
   }
 
+  function showLogin(message) {
+    if (loginCard) loginCard.hidden = false;
+    if (chatPanel) chatPanel.hidden = true;
+    if (loginError) {
+      loginError.hidden = !message;
+      loginError.textContent = message || "";
+    }
+  }
+
+  function showChat(email) {
+    emailInput.value = email;
+    emailInput.readOnly = true;
+    if (loginCard) loginCard.hidden = true;
+    if (chatPanel) chatPanel.hidden = false;
+    clearError();
+  }
+
+  function localGet(key) {
+    try {
+      return localStorage.getItem(key) || "";
+    } catch {
+      return "";
+    }
+  }
+
+  function localSet(key, value) {
+    try {
+      localStorage.setItem(key, value);
+    } catch {
+      // This tab still keeps the id in sessionStorage.
+    }
+  }
+
+  function readSavedUserId() {
+    const candidates = [
+      sessionStorage.getItem(activeEmailKey),
+      localGet(userIdKey),
+      localGet("unmc_rag_email"),
+    ];
+    for (const value of candidates) {
+      if (value && isUserId(value)) return normalizeUserId(value);
+    }
+    return "";
+  }
+
+  function rememberUserId(email) {
+    localSet(userIdKey, email);
+    sessionStorage.setItem(activeEmailKey, email);
+  }
+
   function scheduleResume(rawEmail) {
     submitBtn.disabled = true;
     pendingResume = resumeForEmail(rawEmail).finally(() => {
@@ -208,11 +288,11 @@
     event.preventDefault();
     clearError();
 
-    const email = normalizeEmail(emailInput.value);
+    const email = normalizeUserId(emailInput.value);
     const message = questionInput.value.trim();
     if (!message) return;
-    if (!isSchoolEmail(email)) {
-      showError("Use a valid school email address.");
+    if (!isUserId(email)) {
+      showError("Use a valid user ID.");
       return;
     }
 
@@ -275,17 +355,30 @@
     }
   });
 
-  emailInput.addEventListener("change", () => {
-    scheduleResume(emailInput.value).catch(() => {
+  if (loginForm && loginInput) {
+    loginForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const email = normalizeUserId(loginInput.value);
+      if (!isUserId(email)) {
+        showLogin("Use a valid user ID.");
+        return;
+      }
+      rememberUserId(email);
+      showChat(email);
+      scheduleResume(email).catch(() => {
+        showError("I couldn’t look up that conversation. Please try again.");
+      });
+    });
+  }
+
+  const savedEmail = readSavedUserId();
+  if (savedEmail) {
+    rememberUserId(savedEmail);
+    showChat(savedEmail);
+    scheduleResume(savedEmail).catch(() => {
       showError("I couldn’t look up that conversation. Please try again.");
     });
-  });
-
-  const savedEmail = sessionStorage.getItem(activeEmailKey);
-  if (savedEmail && isSchoolEmail(savedEmail)) {
-    emailInput.value = savedEmail;
+  } else {
+    showLogin();
   }
-  scheduleResume(emailInput.value).catch(() => {
-    showError("I couldn’t look up that conversation. Please try again.");
-  });
 })();

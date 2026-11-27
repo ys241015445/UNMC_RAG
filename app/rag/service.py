@@ -5,6 +5,7 @@ from typing import Protocol
 from app.guardrails.policy import GuardrailDecision, GuardrailPolicy
 from app.llm.client import LLMError
 from app.rag.contracts import DialogueTurn, RetrievedChunk, Retriever
+from app.rag.links import collapse_duplicate_links, display_url, page_link_key
 
 
 class AnswerGenerator(Protocol):
@@ -94,7 +95,7 @@ class ChatService:
             status="answered",
             reason="grounded_in_course_material",
             layer="output",
-            answer=answer,
+            answer=collapse_duplicate_links(answer),
             citations=citations,
         )
 
@@ -176,7 +177,7 @@ class ChatService:
                 status="answered",
                 reason="answered_without_retrieval",
                 layer="output",
-                answer=answer,
+                answer=collapse_duplicate_links(answer),
                 citations=[],
             )
 
@@ -213,7 +214,7 @@ class ChatService:
             status="answered",
             reason="grounded_in_course_material",
             layer="output",
-            answer=answer,
+            answer=collapse_duplicate_links(answer),
             citations=citations,
         )
 
@@ -304,11 +305,21 @@ class ChatService:
 
     @staticmethod
     def _citations_for(chunks: list[RetrievedChunk]) -> list[Citation]:
-        return [
-            Citation(
-                source_id=chunk.source_id,
-                title=chunk.title,
-                location=chunk.location,
+        citations: list[Citation] = []
+        seen_pages: set[str] = set()
+        for chunk in chunks:
+            location = chunk.location
+            page = page_link_key(location)
+            if page is not None:
+                if page in seen_pages:
+                    continue
+                seen_pages.add(page)
+                location = display_url(location)
+            citations.append(
+                Citation(
+                    source_id=chunk.source_id,
+                    title=chunk.title,
+                    location=location,
+                )
             )
-            for chunk in chunks
-        ]
+        return citations

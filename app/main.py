@@ -79,20 +79,15 @@ app = FastAPI(
 app.state.memory_store = InMemoryConversationStore()
 app.state.chat_history_store = InMemoryChatHistory()
 app.include_router(
-    create_ui_router(
-        app_name=settings.app_name,
-        school_email_domain=settings.school_email_domain,
-    )
+    create_ui_router(app_name=settings.app_name)
 )
 app.include_router(
     create_api_router(
         chat_service=chat_service,
-        school_email_policy=SchoolEmailPolicy(settings.school_email_domain),
+        school_email_policy=SchoolEmailPolicy(),
     )
 )
-app.include_router(
-    create_conversations_router(school_email_policy=SchoolEmailPolicy(settings.school_email_domain))
-)
+app.include_router(create_conversations_router(school_email_policy=SchoolEmailPolicy()))
 app.include_router(create_settings_router())
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 

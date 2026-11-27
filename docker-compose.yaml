@@ -13,8 +13,7 @@ services:
     environment:
       - SERVICE_URL_APP_80
       - SERVICE_FQDN_APP_80
-      - UNMC_RAG_APP_NAME=${UNMC_RAG_APP_NAME:-UNMC Course Assistant}
-      - UNMC_RAG_SCHOOL_EMAIL_DOMAIN=${UNMC_RAG_SCHOOL_EMAIL_DOMAIN:-unmc.edu}
+      - UNMC_RAG_APP_NAME=${UNMC_RAG_APP_NAME:-UNM Student Assistant}
       - UNMC_RAG_COURSE_TERMS=${UNMC_RAG_COURSE_TERMS:-calculus,linear algebra,graduation,shuttle,counselling,timetable,appeals,examination,visa,wellbeing,amenities,nfp,progression,attendance,grading,misconduct,module,assessment,admissions,complaints}
       - UNMC_RAG_MINIMUM_RETRIEVAL_SCORE=${UNMC_RAG_MINIMUM_RETRIEVAL_SCORE:-0.3}
       - UNMC_RAG_CORPUS_PATH=${UNMC_RAG_CORPUS_PATH:-data/scraped/current_students/documents.jsonl,data/scraped/nfp/documents.jsonl}

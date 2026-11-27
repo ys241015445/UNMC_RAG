@@ -4,8 +4,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    app_name: str = "UNMC Course Assistant"
-    school_email_domain: str = "unmc.edu"
+    app_name: str = "UNM Student Assistant"
     course_terms: str = (
         "calculus,linear algebra,graduation,shuttle,counselling,"
         "timetable,appeals,examination,visa,wellbeing,amenities,"

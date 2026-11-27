@@ -26,14 +26,14 @@
 
     <form id="chat-form" class="ask-form" autocomplete="on">
       <label>
-        School email
+        User ID
         <input
           id="school-email"
           name="school_email"
-          type="email"
+          type="text"
           required
-          placeholder="student@${UNMC_RAG_SCHOOL_EMAIL_DOMAIN}"
-          value="student@${UNMC_RAG_SCHOOL_EMAIL_DOMAIN}"
+          maxlength="120"
+          autocomplete="username"
         />
       </label>
       <label>
