@@ -2,6 +2,15 @@
   width: min(880px, calc(100% - 2rem));
 }
 
+.researcher-nav {
+  margin: 0.85rem 0 0;
+}
+
+.researcher-nav a {
+  color: var(--accent-deep);
+  font-weight: 600;
+}
+
 .settings-form {
   display: grid;
   gap: 1rem;

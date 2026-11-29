@@ -62,7 +62,13 @@ class ConversationStore(Protocol):
         entry_path: str | None = None,
     ) -> list[SessionRecord]: ...
 
+    async def list_all_sessions(self) -> list[SessionRecord]: ...
+
+    async def list_message_counts(self) -> dict[str, int]: ...
+
     async def list_messages(self, session_id: str) -> list[MessageRecord]: ...
+
+    async def list_all_messages(self) -> list[MessageRecord]: ...
 
     async def append_message(
         self,
@@ -147,8 +153,24 @@ class InMemoryConversationStore:
         )
         return matched
 
+    async def list_all_sessions(self) -> list[SessionRecord]:
+        sessions = list(self.sessions.values())
+        sessions.sort(key=lambda session: (session.updated_at, session.id), reverse=True)
+        return sessions
+
+    async def list_message_counts(self) -> dict[str, int]:
+        return {
+            session_id: len(messages) for session_id, messages in self._messages.items()
+        }
+
     async def list_messages(self, session_id: str) -> list[MessageRecord]:
         return list(self._messages.get(session_id, []))
+
+    async def list_all_messages(self) -> list[MessageRecord]:
+        messages: list[MessageRecord] = []
+        for session in await self.list_all_sessions():
+            messages.extend(self._messages.get(session.id, []))
+        return messages
 
     async def append_message(
         self,
@@ -327,6 +349,45 @@ class PostgresConversationStore:
                     entry_path,
                 )
         return [_session_from_row(row, self._cipher) for row in rows]
+
+    async def list_all_sessions(self) -> list[SessionRecord]:
+        async with self._pool.acquire() as connection:
+            rows = await connection.fetch(
+                """
+                select id, school_email, school_email_enc, condition_id, entry_path,
+                       created_at, updated_at
+                from rag.chat_sessions
+                order by updated_at desc, created_at desc, id desc
+                """,
+                timeout=60,
+            )
+        return [_session_from_row(row, self._cipher) for row in rows]
+
+    async def list_message_counts(self) -> dict[str, int]:
+        async with self._pool.acquire() as connection:
+            rows = await connection.fetch(
+                """
+                select session_id, count(*)::int as message_count
+                from rag.chat_messages
+                group by session_id
+                """,
+                timeout=60,
+            )
+        return {str(row["session_id"]): int(row["message_count"]) for row in rows}
+
+    async def list_all_messages(self) -> list[MessageRecord]:
+        async with self._pool.acquire() as connection:
+            rows = await connection.fetch(
+                """
+                select
+                  id, session_id, school_email, school_email_enc, condition_id, entry_path,
+                  role, content, content_enc, status, reason, layer, citations, created_at
+                from rag.chat_messages
+                order by seq asc
+                """,
+                timeout=60,
+            )
+        return [_message_from_row(row, self._cipher) for row in rows]
 
     async def append_message(
         self,

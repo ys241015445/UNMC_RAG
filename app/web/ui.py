@@ -13,6 +13,15 @@ templates = Jinja2Templates(directory=str(TEMPLATES_DIR))
 def create_ui_router(*, app_name: str) -> APIRouter:
     router = APIRouter()
 
+    @router.get("/admin", response_class=HTMLResponse)
+    def admin_page(request: Request) -> HTMLResponse:
+        return templates.TemplateResponse(
+            request,
+            "admin.html",
+            {"app_name": app_name},
+            headers={"Cache-Control": "no-store"},
+        )
+
     @router.get("/setting", response_class=HTMLResponse)
     def settings_page(request: Request) -> HTMLResponse:
         catalog = get_condition_catalog()

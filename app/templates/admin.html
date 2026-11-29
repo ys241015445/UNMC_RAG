@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>对话管理 · {{ app_name }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/static/home.css" />
+  <link rel="stylesheet" href="/static/admin.css" />
+</head>
+<body>
+  <div class="page admin-page">
+    <header class="hero">
+      <p class="brand">{{ app_name }}</p>
+      <h1>对话管理</h1>
+      <p class="lede">按用户 ID 查看聊天记录，并导出用户在网页中的交互。</p>
+      <p class="researcher-nav"><a href="/setting">条件配置</a></p>
+    </header>
+
+    <div class="admin-toolbar">
+      <p id="admin-status" class="admin-status" role="status">正在读取记录…</p>
+      <a id="export-btn" href="/api/v1/admin/export" download="interactions.csv">导出交互记录</a>
+    </div>
+
+    <div class="admin-layout">
+      <aside id="user-list" class="admin-users" aria-label="用户 ID"></aside>
+      <section id="transcript" class="admin-detail" aria-live="polite"></section>
+    </div>
+  </div>
+  <script src="/static/admin.js" defer></script>
+</body>
+</html>

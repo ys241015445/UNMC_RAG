@@ -7,6 +7,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
+from app.api.admin import create_admin_router
 from app.api.conversations import create_conversations_router
 from app.api.routes import create_api_router
 from app.api.settings import create_settings_router
@@ -89,6 +90,7 @@ app.include_router(
 )
 app.include_router(create_conversations_router(school_email_policy=SchoolEmailPolicy()))
 app.include_router(create_settings_router())
+app.include_router(create_admin_router())
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
 

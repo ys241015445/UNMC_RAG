@@ -83,6 +83,43 @@ def test_postgres_list_sessions_filters_email_and_path_newest_first() -> None:
     asyncio.run(scenario())
 
 
+def test_postgres_list_all_sessions_is_not_filtered_by_email() -> None:
+    class RecordingConnection(FakeConnection):
+        async def fetch(
+            self,
+            query: str,
+            *args: object,
+            timeout: float | None = None,
+        ) -> list[dict[str, object]]:
+            self.executed.append(("fetch", " ".join(query.split()), args))
+            assert timeout == 60
+            return []
+
+    class RecordingPool(FakePool):
+        def __init__(self) -> None:
+            self.conn = RecordingConnection()
+
+    async def scenario() -> None:
+        pool = RecordingPool()
+        store = PostgresConversationStore(pool, cipher=CIPHER)  # type: ignore[arg-type]
+        assert await store.list_all_sessions() == []
+        assert await store.list_message_counts() == {}
+        assert await store.list_all_messages() == []
+        session_sql = pool.conn.executed[-3][1]
+        count_sql = pool.conn.executed[-2][1]
+        message_sql = pool.conn.executed[-1][1]
+        assert "count(*)::int as message_count" in count_sql
+        assert "group by session_id" in count_sql
+        assert "from rag.chat_sessions" in session_sql
+        assert "school_email_hash" not in session_sql
+        assert "order by updated_at desc" in session_sql
+        assert "from rag.chat_messages" in message_sql
+        assert "order by seq asc" in message_sql
+        assert "school_email_hash" not in message_sql
+
+    asyncio.run(scenario())
+
+
 def test_postgres_writes_include_email_condition_and_path() -> None:
     async def scenario() -> None:
         pool = FakePool()

@@ -75,6 +75,20 @@ class InMemoryChatHistory:
             "updated_at": datetime.now(UTC).isoformat(),
         }
 
+    async def list_all(self) -> list[dict[str, Any]]:
+        rows = [
+            {
+                "id": row["id"],
+                "user_id": email,
+                "title": row["title"],
+                "messages": list(row["messages"]),
+                "updated_at": row["updated_at"],
+            }
+            for (email, _), row in self._rows.items()
+        ]
+        rows.sort(key=lambda row: str(row["updated_at"]), reverse=True)
+        return rows
+
 
 class ConversationStore:
     """Thin asyncpg-backed store; all queries scoped by the email blind index."""
@@ -145,7 +159,8 @@ class ConversationStore:
             await connection.execute(
                 """
                 insert into rag.chat_conversations
-                    (id, email, email_enc, email_hash, title, title_enc, messages, messages_enc, updated_at)
+                    (id, email, email_enc, email_hash, title, title_enc,
+                     messages, messages_enc, updated_at)
                 values ($1, '', $2, $3, '', $4, '[]'::jsonb, $5, now())
                 on conflict (id) do update
                   set email = '',
@@ -164,3 +179,36 @@ class ConversationStore:
                 self._cipher.encrypt(title[:120]),
                 self._cipher.encrypt(json.dumps(cleaned)),
             )
+
+    async def list_all(self) -> list[dict[str, Any]]:
+        async with self._pool.acquire() as connection:
+            rows = await connection.fetch(
+                """
+                select id, email, email_enc, title, title_enc, messages, messages_enc,
+                       created_at, updated_at
+                from rag.chat_conversations
+                order by updated_at desc
+                """,
+                timeout=60,
+            )
+        loaded: list[dict[str, Any]] = []
+        for row in rows:
+            if row["messages_enc"]:
+                messages = json.loads(self._cipher.decrypt(row["messages_enc"]) or "[]")
+            else:
+                messages = row["messages"]
+                if isinstance(messages, str):
+                    messages = json.loads(messages)
+            created_at = row["created_at"]
+            updated_at = row["updated_at"]
+            loaded.append(
+                {
+                    "id": row["id"],
+                    "user_id": self._cipher.decrypt(row["email_enc"]) or row["email"],
+                    "title": self._cipher.decrypt(row["title_enc"]) or row["title"],
+                    "messages": messages if isinstance(messages, list) else [],
+                    "created_at": created_at.isoformat() if created_at is not None else "",
+                    "updated_at": updated_at.isoformat() if updated_at is not None else "",
+                }
+            )
+        return loaded
