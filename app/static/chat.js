@@ -80,6 +80,7 @@
   let serverMode = false; // true: history synced with database per email
   let currentEmail = "";
   let pending = false;
+  let composerGeneration = 0;
 
   function activeConversation() {
     return conversations.find((c) => c.id === activeId) || null;
@@ -680,8 +681,7 @@
     appendMessage({ role: "user", content: question });
     conv.messages.push({ role: "user", content: question, createdAt: Date.now() });
     touchConversation(conv);
-    questionInput.value = "";
-    autoGrow();
+    clearQuestion();
 
     pending = true;
     submitBtn.disabled = true;
@@ -754,6 +754,17 @@
   }
 
   // ---------- events ----------
+
+  function clearQuestion() {
+    const generation = ++composerGeneration;
+    const wipe = () => {
+      if (generation !== composerGeneration) return;
+      questionInput.value = "";
+      autoGrow();
+    };
+    wipe();
+    setTimeout(wipe, 0);
+  }
 
   function autoGrow() {
     questionInput.style.height = "auto";

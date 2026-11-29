@@ -24,6 +24,8 @@
   let sessionEmail = "";
   let resumeToken = 0;
   let pendingResume = Promise.resolve(false);
+  let sending = false;
+  let composerGeneration = 0;
 
   function normalizeUserId(value) {
     return value.trim().toLowerCase().replace(/\s+/g, " ");
@@ -269,10 +271,25 @@
     sessionStorage.setItem(activeEmailKey, email);
   }
 
+  function clearQuestion() {
+    const generation = ++composerGeneration;
+    const wipe = () => {
+      if (generation !== composerGeneration) return;
+      questionInput.value = "";
+    };
+    wipe();
+    setTimeout(wipe, 0);
+  }
+
+  function restoreQuestion(text) {
+    composerGeneration += 1;
+    questionInput.value = text;
+  }
+
   function scheduleResume(rawEmail) {
     submitBtn.disabled = true;
     pendingResume = resumeForEmail(rawEmail).finally(() => {
-      submitBtn.disabled = false;
+      if (!sending) submitBtn.disabled = false;
     });
     return pendingResume;
   }
@@ -287,6 +304,7 @@
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     clearError();
+    if (sending) return;
 
     const email = normalizeUserId(emailInput.value);
     const message = questionInput.value.trim();
@@ -296,19 +314,25 @@
       return;
     }
 
-    await pendingResume;
-    if (sessionEmail !== email) {
-      const ready = await scheduleResume(email);
-      if (!ready) return;
-    }
-
-    const userBubble = appendBubble("user", message);
-    const pending = appendBubble("assistant", "…");
-    questionInput.value = "";
+    sending = true;
+    clearQuestion();
     submitBtn.disabled = true;
     submitBtn.textContent = "Sending…";
+    const userBubble = appendBubble("user", message);
+    const pending = appendBubble("assistant", "…");
 
     try {
+      await pendingResume;
+      if (sessionEmail !== email) {
+        const ready = await scheduleResume(email);
+        if (!ready) {
+          userBubble.remove();
+          pending.remove();
+          restoreQuestion(message);
+          return;
+        }
+      }
+
       const response = await fetch(`/api/v1/chat/${encodeURIComponent(entryPath)}/messages`, {
         method: "POST",
         headers: {
@@ -330,7 +354,7 @@
           rememberSession();
         }
         showError(detailMessage(payload.detail));
-        questionInput.value = message;
+        restoreQuestion(message);
         return;
       }
 
@@ -349,6 +373,7 @@
       }
       showError(error instanceof Error ? error.message : "Network error. Please try again.");
     } finally {
+      sending = false;
       submitBtn.disabled = false;
       submitBtn.textContent = "Send";
       questionInput.focus();
