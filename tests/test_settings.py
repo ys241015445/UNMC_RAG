@@ -18,11 +18,11 @@ def test_settings_page_lists_each_study_path() -> None:
     response = TestClient(app).get("/setting")
     assert response.status_code == 200
     html = response.text
-    assert "实验条件" in html
+    assert "Study conditions" in html
     assert "/static/settings.js" in html
     for path in ("k7q2", "m3x9", "p8d4", "t5w1"):
         assert f'data-entry-path="{path}"' in html
-    assert "使用 RAG 检索" in html
+    assert "Use RAG retrieval" in html
 
 
 def test_save_condition_settings_updates_persona_and_rag(tmp_path: Path) -> None:

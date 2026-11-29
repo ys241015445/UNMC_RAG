@@ -14,7 +14,7 @@
     event.preventDefault();
     setStatus("");
     saveBtn.disabled = true;
-    saveBtn.textContent = "保存中…";
+    saveBtn.textContent = "Saving…";
 
     const conditions = [...form.querySelectorAll("[data-entry-path]")].map((card) => ({
       entry_path: card.dataset.entryPath,
@@ -35,15 +35,15 @@
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) {
         const detail = payload.detail;
-        setStatus(typeof detail === "string" ? detail : "保存失败", true);
+        setStatus(typeof detail === "string" ? detail : "Could not save", true);
         return;
       }
-      setStatus("已保存。下一轮对话会使用新的 prompt 和 RAG 开关。");
+      setStatus("Saved. The next turn uses the new prompt and RAG switch.");
     } catch {
-      setStatus("网络错误，没有保存。", true);
+      setStatus("Network error. Nothing was saved.", true);
     } finally {
       saveBtn.disabled = false;
-      saveBtn.textContent = "保存";
+      saveBtn.textContent = "Save";
     }
   });
 })();

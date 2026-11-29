@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>对话管理 · {{ app_name }}</title>
+  <title>Conversations · {{ app_name }}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -17,18 +17,18 @@
   <div class="page admin-page">
     <header class="hero">
       <p class="brand">{{ app_name }}</p>
-      <h1>对话管理</h1>
-      <p class="lede">按用户 ID 查看聊天记录，并导出用户在网页中的交互。</p>
-      <p class="researcher-nav"><a href="/setting">条件配置</a></p>
+      <h1>Conversations</h1>
+      <p class="lede">Review every user ID's chat history and export the interactions recorded on the site.</p>
+      <p class="researcher-nav"><a href="/setting">Study conditions</a></p>
     </header>
 
     <div class="admin-toolbar">
-      <p id="admin-status" class="admin-status" role="status">正在读取记录…</p>
-      <a id="export-btn" href="/api/v1/admin/export" download="interactions.csv">导出交互记录</a>
+      <p id="admin-status" class="admin-status" role="status">Loading records…</p>
+      <a id="export-btn" href="/api/v1/admin/export" download="interactions.csv">Export interactions</a>
     </div>
 
     <div class="admin-layout">
-      <aside id="user-list" class="admin-users" aria-label="用户 ID"></aside>
+      <aside id="user-list" class="admin-users" aria-label="User IDs"></aside>
       <section id="transcript" class="admin-detail" aria-live="polite"></section>
     </div>
   </div>

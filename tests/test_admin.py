@@ -31,9 +31,9 @@ def test_admin_page_is_linked_from_settings_not_participant_pages() -> None:
     admin = client.get("/admin")
     assert admin.status_code == 200
     assert "text/html" in admin.headers["content-type"]
-    assert "对话管理" in admin.text
+    assert "Conversations" in admin.text
     assert 'id="export-btn"' in admin.text
-    assert "导出交互记录" in admin.text
+    assert "Export interactions" in admin.text
     assert "/static/admin.js" in admin.text
     assert 'href="/setting"' in admin.text
 

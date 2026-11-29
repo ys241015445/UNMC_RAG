@@ -24,7 +24,7 @@
       setStatus(summaryText());
       const user = currentUser();
       if (!user) {
-        renderEmpty("还没有聊天记录。");
+        renderEmpty("No conversations yet.");
         return;
       }
       const thread = user.threads.find((item) => threadKey(item) === selectedThreadKey) || user.threads[0];
@@ -32,8 +32,8 @@
         await openThread(thread);
       }
     } catch (_error) {
-      setStatus("读取记录失败。", true);
-      renderEmpty("暂时无法读取聊天记录。");
+      setStatus("Could not load the records.", true);
+      renderEmpty("Conversations are unavailable right now.");
     }
   }
 
@@ -44,13 +44,25 @@
   function summaryText() {
     const threads = users.reduce((total, user) => total + Number(user.thread_count || 0), 0);
     const messages = users.reduce((total, user) => total + Number(user.message_count || 0), 0);
-    return "共 " + users.length + " 个用户 ID，" + threads + " 段对话，" + messages + " 条交互。";
+    return (
+      countLabel(users.length, "user ID", "user IDs") +
+      ", " +
+      countLabel(threads, "conversation", "conversations") +
+      ", " +
+      countLabel(messages, "interaction", "interactions") +
+      "."
+    );
+  }
+
+  function countLabel(count, singular, plural) {
+    const amount = Number(count || 0);
+    return amount + " " + (amount === 1 ? singular : plural);
   }
 
   function renderUsers() {
     userList.replaceChildren();
     if (!users.length) {
-      userList.appendChild(note("还没有用户 ID。"));
+      userList.appendChild(note("No user IDs yet."));
       return;
     }
     users.forEach((user) => {
@@ -63,7 +75,9 @@
       const meta = document.createElement("span");
       meta.className = "user-meta";
       meta.textContent =
-        Number(user.thread_count || 0) + " 段对话 · " + Number(user.message_count || 0) + " 条消息";
+        countLabel(user.thread_count, "conversation", "conversations") +
+        " · " +
+        countLabel(user.message_count, "message", "messages");
       button.append(name, meta);
       button.addEventListener("click", function () {
         selectedUserId = user.user_id;
@@ -91,7 +105,7 @@
       }
       renderThreadShell(thread, false, await response.json());
     } catch (_error) {
-      renderEmpty("这段对话读取失败。");
+      renderEmpty("Could not load this conversation.");
     }
   }
 
@@ -99,7 +113,7 @@
     const user = currentUser();
     transcript.replaceChildren();
     if (!user) {
-      renderEmpty("选择左侧的用户 ID 查看对话。");
+      renderEmpty("Select a user ID to read the conversation.");
       return;
     }
 
@@ -114,7 +128,8 @@
       title.textContent = threadLabel(thread);
       const meta = document.createElement("span");
       meta.className = "thread-meta";
-      meta.textContent = Number(thread.message_count || 0) + " 条 · " + formatTime(thread.updated_at);
+      meta.textContent =
+        countLabel(thread.message_count, "message", "messages") + " · " + formatTime(thread.updated_at);
       button.append(title, meta);
       button.addEventListener("click", function () {
         openThread(thread);
@@ -124,12 +139,12 @@
     transcript.appendChild(switcher);
 
     if (loading) {
-      transcript.appendChild(note("正在读取这段对话…"));
+      transcript.appendChild(note("Loading this conversation…"));
       return;
     }
     const messages = detail && Array.isArray(detail.messages) ? detail.messages : [];
     if (!messages.length) {
-      transcript.appendChild(note("这段对话还没有消息。"));
+      transcript.appendChild(note("This conversation has no messages yet."));
       return;
     }
     const list = document.createElement("div");
@@ -144,7 +159,7 @@
     article.className = "message message-" + role;
     const label = document.createElement("span");
     label.className = "message-role";
-    label.textContent = role === "user" ? "用户" : "助手";
+    label.textContent = role === "user" ? "User" : "Assistant";
     const body = document.createElement("p");
     body.textContent = message.content || "";
     article.append(label, body);
@@ -163,7 +178,7 @@
       list.className = "citation-list";
       citations.forEach((citation) => {
         const item = document.createElement("li");
-        const title = citation && citation.title ? citation.title : "来源";
+        const title = citation && citation.title ? citation.title : "Source";
         const location = citation && citation.location ? citation.location : "";
         item.textContent = location ? title + " — " + location : title;
         list.appendChild(item);
@@ -192,7 +207,7 @@
     if (thread.source === "study") {
       return "/" + thread.entry_path + " · " + thread.condition_id;
     }
-    return "首页 · " + (thread.title || "未命名对话");
+    return "Home · " + (thread.title || "Untitled conversation");
   }
 
   function formatTime(value) {
@@ -203,7 +218,7 @@
     if (Number.isNaN(date.getTime())) {
       return "";
     }
-    return new Intl.DateTimeFormat("zh-CN", {
+    return new Intl.DateTimeFormat("en", {
       month: "2-digit",
       day: "2-digit",
       hour: "2-digit",
