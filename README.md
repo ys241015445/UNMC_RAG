@@ -224,7 +224,7 @@ This stage uses **local keyword retrieval** (no embeddings / pgvector yet). Conf
 ```bash
 cp .env.example .env
 # Confirm:
-# UNMC_RAG_CORPUS_PATH=data/scraped/current_students/documents.jsonl,data/scraped/nfp/documents.jsonl
+# UNMC_RAG_CORPUS_PATH=data/scraped/current_students/documents.jsonl,data/scraped/nfp/documents.jsonl,data/scraped/supplement/documents.jsonl
 # UNMC_RAG_MINIMUM_RETRIEVAL_SCORE=0.3
 # UNMC_RAG_COURSE_TERMS=...includes graduation,shuttle,etc...
 # LLM_API_KEY=... LLM_MODEL=glm-4.5-air (optional grounded generation)

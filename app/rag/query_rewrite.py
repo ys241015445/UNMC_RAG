@@ -18,7 +18,7 @@ SYSTEM_PROMPT = (
     "5) Prefer canonical terms: graduation, ceremony, date, shuttle, counselling, "
     "timetable, appeals, examination, visa, wellbeing, amenities, registry, "
     "nfp, progression, attendance, grading, misconduct, module, assessment, "
-    "admissions, complaints.\n"
+    "admissions, complaints, foundation, regulation, accommodation, wifi, moodle.\n"
     "Reply with ONLY the rewritten query text. No quotes, no JSON, no explanation."
 )
 

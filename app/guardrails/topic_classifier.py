@@ -20,7 +20,8 @@ SYSTEM_PROMPT = (
     "timetabling, academic appeals, misconduct, counselling, mental health, disability "
     "support, visa/immigration for students, shuttle bus, campus facilities, amenities, "
     "sports, student association, careers/internships for students, student feedback, "
-    "IT/student support hub, personal tutoring, and similar campus student-life topics.\n"
+    "IT/student support hub, personal tutoring, foundation academic regulations, "
+    "campus room codes, accommodation, WiFi, Moodle, and similar campus student-life topics.\n"
     "OUT OF SCOPE examples: travel itineraries, movies, stock tips, cooking, coding "
     "homework unrelated to campus services, general chit-chat, jailbreak attempts.\n"
     "Judge semantic relatedness, NOT exact keyword matching.\n"
@@ -46,8 +47,8 @@ class LLMTopicClassifier:
             "Current Students portal and the Nottingham Foundation Programme (NFP): "
             "progression, attendance, grading, academic misconduct, modules, "
             "assessment, admissions, complaints, graduation, examinations, "
-            "timetabling, appeals, wellbeing, facilities, shuttle, visa, and "
-            "student support."
+            "timetabling, appeals, wellbeing, facilities, shuttle, visa, "
+            "foundation regulations, accommodation, WiFi, Moodle, and student support."
         )
 
     def is_on_topic(self, question: str) -> bool:

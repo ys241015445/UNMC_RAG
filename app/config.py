@@ -9,7 +9,7 @@ class Settings(BaseSettings):
         "calculus,linear algebra,graduation,shuttle,counselling,"
         "timetable,appeals,examination,visa,wellbeing,amenities,"
         "nfp,progression,attendance,grading,misconduct,module,assessment,"
-        "admissions,complaints"
+        "admissions,complaints,foundation,regulation,accommodation,wifi,moodle"
     )
     minimum_retrieval_score: float = 0.75
     corpus_path: str = ""
